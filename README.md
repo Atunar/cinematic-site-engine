@@ -49,6 +49,10 @@ TRACK_ENDPOINT=https://your-server.example/track/event python engine/inject_trac
 
 Visitors who open a page with `?notrack=1` are excluded from then on.
 
+## Tests
+
+`tests/motion.html` checks the motion layer (hero still under reduced motion, review slider pause/resume, count-up text). Open it in a browser, once normally and once with reduced motion on (DevTools > Rendering > `prefers-reduced-motion: reduce`); it shows PASS or the list of failures.
+
 ## License
 
 MIT. Made by [Atunar Designs](https://atunardesigns.site).

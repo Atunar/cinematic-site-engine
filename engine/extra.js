@@ -13,13 +13,20 @@
     sec.addEventListener('mouseleave', function(){ if (layer) layer.style.translate = ''; if (txt) txt.style.translate = ''; });
   });
 
-  // review slider
+  // review slider: auto-advances every 6.5s, holds while hovered or focused (WCAG 2.2.2),
+  // never auto-advances under prefers-reduced-motion, stops for good once a dot is used
   document.querySelectorAll('.voice').forEach(function(v){
-    var s = v.querySelectorAll('.v-slide'), d = v.querySelectorAll('.v-dots button'), i = 0;
+    var s = v.querySelectorAll('.v-slide'), d = v.querySelectorAll('.v-dots button'), i = 0, tm = null, manual = false, hold = 0;
     if (s.length < 2) return;
-    function go(n){ s[i].classList.remove('on'); d[i].classList.remove('on'); i = n % s.length; s[i].classList.add('on'); d[i].classList.add('on'); }
-    d.forEach(function(b, n){ b.addEventListener('click', function(){ go(n); clearInterval(tm); }); });
-    var tm = setInterval(function(){ go(i + 1); }, 6500);
+    function go(n){ s[i].classList.remove('on'); d[i] && d[i].classList.remove('on'); i = n % s.length; s[i].classList.add('on'); d[i] && d[i].classList.add('on'); d.forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); }); }
+    function stop(){ clearInterval(tm); tm = null; }
+    function start(){ stop(); if (!reduce && !manual && !hold) tm = setInterval(function(){ if (!document.hidden) go(i + 1); }, 6500); }
+    d.forEach(function(b, n){ b.addEventListener('click', function(){ manual = true; stop(); go(n); }); });
+    v.addEventListener('mouseenter', function(){ hold |= 1; stop(); });
+    v.addEventListener('mouseleave', function(){ hold &= ~1; start(); });
+    v.addEventListener('focusin', function(){ hold |= 2; stop(); });
+    v.addEventListener('focusout', function(e){ if (!v.contains(e.relatedTarget)){ hold &= ~2; start(); } });
+    go(0); start();
   });
 
   // thermostat

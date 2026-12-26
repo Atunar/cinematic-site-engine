@@ -330,7 +330,7 @@ form.quote textarea{min-height:140px;resize:vertical}
  .drawer a{font-size:32px}
  .contact-inline{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.img-rv{opacity:1;transform:none;clip-path:none}.words .w>span{transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.img-rv{opacity:1;transform:none;clip-path:none}.words .w>span{transform:none}.hero .slides div:first-child{opacity:1;transform:none}}
 /* fixes after QA */
 .tel,.btn,.brand small{white-space:nowrap}
 .cta-band .bg{inset:-15% 0}

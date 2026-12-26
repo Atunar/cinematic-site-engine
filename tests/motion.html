@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running: motion checks</title>
+<link rel="stylesheet" href="../engine/base.css">
+<link rel="stylesheet" href="../engine/extra.css">
+<link rel="stylesheet" href="../engine/cinema.css">
+<!--
+  Regression checks for motion behaviour. No build step: open this file in a
+  browser and wait about 20 seconds. The box at the top shows PASS or lists
+  failures, and document.title is set to "PASS" or "FAIL: ..." so automated
+  runs can read it.
+
+  Run it twice: once normally, and once with reduced motion switched on
+  (OS setting "Reduce motion", or DevTools > Rendering > Emulate CSS media
+  feature prefers-reduced-motion: reduce). The tab must stay visible: browsers
+  pause timers and observers in background tabs. Headless --virtual-time-budget
+  runs are not reliable here because requestAnimationFrame barely advances.
+-->
+<style>
+  #result{margin:24px;padding:14px 18px;border-radius:8px;font:600 15px/1.4 system-ui,sans-serif;white-space:pre-wrap;background:#eee;color:#111}
+  .t-hero{position:relative;height:200px;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="result">Running…</div>
+
+<div class="facts">
+  <div><b id="c1" data-count="10+">10+</b><small>years</small></div>
+  <div><b id="c2" data-count="24/7">24/7</b><small>emergency line</small></div>
+  <div><b id="c3" data-count="4">4</b><small>services</small></div>
+  <div><b id="c4" data-count="250" data-suffix="k">250k</b><small>litres</small></div>
+</div>
+
+<div class="wrap voice" id="voice">
+  <span class="eyebrow">Reviews</span>
+  <div class="v-track">
+    <div class="v-slide on"><blockquote>“First review.”</blockquote><cite><b>A. Example</b> — Google</cite></div>
+    <div class="v-slide"><blockquote>“Second review.”</blockquote><cite><b>B. Example</b> — Google</cite></div>
+    <div class="v-slide"><blockquote>“Third review.”</blockquote><cite><b>C. Example</b> — Google</cite></div>
+  </div>
+  <div class="v-dots"><button class="on" aria-label="1"></button><button aria-label="2"></button><button aria-label="3"></button></div>
+</div>
+
+<!-- placeholder colours instead of photos: the check is about opacity, not pixels -->
+<section class="hero t-hero" id="hero-legacy"><div class="slides">
+  <div style="background:#355"></div><div style="background:#535"></div><div style="background:#553"></div>
+</div></section>
+<section class="hero cine no-video t-hero" id="hero-cine"><div class="h-media"><div class="slides">
+  <div style="background:#355"></div><div style="background:#535"></div><div style="background:#553"></div>
+</div></div><div class="wrap"></div></section>
+
+<script src="../engine/base.js"></script>
+<script src="../engine/extra.js"></script>
+<script src="../engine/cinema.js"></script>
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var fails = [], voice = document.getElementById('voice');
+  function active() { return [].indexOf.call(voice.querySelectorAll('.v-slide'), voice.querySelector('.v-slide.on')); }
+  function maxSlideOpacity(id) {
+    return Math.max.apply(null, [].map.call(document.querySelectorAll('#' + id + ' .slides div'), function (d) { return +getComputedStyle(d).opacity; }));
+  }
+  function check(ok, msg) { if (!ok) fails.push(msg); }
+  function done() {
+    var mode = reduce ? 'reduced motion' : 'normal motion';
+    var out = document.getElementById('result');
+    out.textContent = (fails.length ? 'FAIL (' + mode + ')\n- ' + fails.join('\n- ') : 'PASS (' + mode + ')');
+    out.style.background = fails.length ? '#fdd' : '#dfd';
+    document.title = fails.length ? 'FAIL: ' + fails.join(' | ') : 'PASS';
+  }
+
+  var steps = [
+    [2500, function () {
+      if (reduce) {
+        // 1. hero must not be blank when animations are switched off
+        check(maxSlideOpacity('hero-legacy') === 1, 'legacy hero: no slide visible under reduced motion');
+        check(maxSlideOpacity('hero-cine') === 1, 'cinematic hero: no slide visible under reduced motion');
+      }
+      // pointer/keyboard user is reading the reviews
+      voice.dispatchEvent(new Event('mouseenter'));
+    }],
+    // 2. slider (6.5s interval) must hold still while hovered, and always under reduced motion
+    [7500, function () {
+      check(active() === 0, 'review slider advanced while hovered' + (reduce ? ' (reduced motion)' : ''));
+      voice.dispatchEvent(new Event('mouseleave'));
+    }],
+    [7500, function () {
+      if (reduce) check(active() === 0, 'review slider auto-advances under reduced motion');
+      else check(active() === 1, 'review slider did not resume after hover ended');
+      voice.querySelectorAll('.v-dots button')[2].click();
+      check(active() === 2, 'review dot click did not switch slide');
+      // 3. count-up (1.6s, long finished): every number must end exactly as written
+      [['c1', '10+'], ['c2', '24/7'], ['c3', '4'], ['c4', '250k']].forEach(function (p) {
+        var t = document.getElementById(p[0]).textContent;
+        check(t === p[1], 'count-up ' + p[0] + ' shows "' + t + '", expected "' + p[1] + '"');
+      });
+    }]
+  ];
+  (function run(i) {
+    if (i === steps.length) return done();
+    setTimeout(function () { steps[i][1](); run(i + 1); }, steps[i][0]);
+  })(0);
+})();
+</script>
+</body>
+</html>

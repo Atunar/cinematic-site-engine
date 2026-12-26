@@ -1,10 +1,11 @@
 /* ===== CINEMA LAYER JS ===== */
 (function(){
   var fine = matchMedia('(pointer:fine)').matches, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // hero video: fall back to Ken Burns slides if it can't play
+  // hero video: fall back to Ken Burns slides if it can't play; with reduced motion show the still slide instead
   document.querySelectorAll('.hero.cine video').forEach(function(v){
     var hero = v.closest('.hero');
     function fail(){ hero.classList.add('no-video'); }
+    if (reduce){ v.removeAttribute('autoplay'); v.pause(); fail(); return; }
     v.addEventListener('error', fail, true);
     var p = v.play && v.play(); if (p && p.catch) p.catch(fail);
   });

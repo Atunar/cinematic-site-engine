@@ -205,7 +205,7 @@ body:not(.legacy) .f-bot{font-size:14px}
 .in .ln>span,.ln.in>span{transform:none}
 .rv{transition-duration:1.1s!important}
 @media (max-width:560px){body:not(.legacy) .wrap{padding:0 22px}body:not(.legacy) .pad{padding:96px 0}body:not(.legacy){font-size:17px}}
-@media (prefers-reduced-motion:reduce){.grain{animation:none}.ln>span{transform:none}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.ln>span{transform:none}.hero.cine .slides div:first-child{opacity:1;transform:none}}
 
 /* ===== pass 2: QA fixes ===== */
 /* one consistent photo grade across all imagery */

@@ -47,13 +47,16 @@
   document.querySelectorAll('.rv,.img-rv,.words,.layers-sec').forEach(function(el){ io.observe(el); });
   document.querySelectorAll('.hero .words').forEach(function(el){ setTimeout(function(){el.classList.add('in')}, 250); });
 
-  // count-up
+  // count-up: data-count="10+" or "24/7" counts the leading number and keeps the rest as written;
+  // data-suffix="k" is appended. Values that don't start with a number are left alone.
   var co = new IntersectionObserver(function(es){
     es.forEach(function(e){
       if (!e.isIntersecting) return; co.unobserve(e.target);
-      var el = e.target, end = parseInt(el.dataset.count, 10), dur = 1600, t0 = null;
-      if (reduce){ el.textContent = end; return; }
-      function step(t){ if(!t0) t0 = t; var p = Math.min((t - t0) / dur, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); }
+      var el = e.target, m = /^(\d+)(.*)$/.exec(String(el.dataset.count).trim());
+      if (!m) return;
+      var end = parseInt(m[1], 10), tail = m[2] + (el.dataset.suffix || ''), dur = 1600, t0 = null;
+      if (reduce){ el.textContent = end + tail; return; }
+      function step(t){ if(!t0) t0 = t; var p = Math.min((t - t0) / dur, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + tail; if (p < 1) requestAnimationFrame(step); }
       requestAnimationFrame(step);
     });
   }, {threshold:.6});
