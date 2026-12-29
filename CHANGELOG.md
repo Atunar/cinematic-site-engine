@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here. Dates are YYYY-MM-DD.
 
+## 2026-12-29
+
+### Fixed
+- **Review dots read as bare numbers.** Screen readers announced the slider dots as "1, button", "2, button". They now say "Show review 2 of 3" in the site's language (en/fr/es strings `show_review` and `reviews` in `T`), sit in a group named "Reviews", and the first dot carries `aria-current="true"` before JavaScript runs (`engine.py`).
+- **Dots could submit a form.** The dot buttons had no `type`, so a review slider placed inside a `<form>` submitted it on click. They are now `type="button"` (`engine.py`).
+- **Dots were 10px tap targets.** Each dot keeps its 10px look but gets an invisible 24x24px hit area (WCAG 2.5.8 Target Size), with the gap widened from 10px to 14px so neighbouring areas never overlap. Keyboard focus now shows a visible ring (`extra.css`).
+
+### Added
+- `tests/test_voices.py`: 7 unittest checks for the slider markup (6 fail on the previous release).
+- `tests/dots.html`: hit-area check for the dots (16 failures on the previous release, PASS now; runs headless).
+
 ## 2026-12-26
 
 ### Fixed

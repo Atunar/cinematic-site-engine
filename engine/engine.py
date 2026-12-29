@@ -1,6 +1,7 @@
 # Cinematic static-site engine: a small Python design system that renders multi-page business sites.
 # A site's build.py imports this, calls setup(SITE) and then page()/section helpers.
 import os, shutil, json
+from html import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = {}
 OUT = None
@@ -11,9 +12,9 @@ PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>'
 
 T = {
- 'en': {'home': 'Home', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Call', 'close': 'Close', 'menu': 'Menu', 'scroll': 'Scroll', 'filter': 'Filter', 'all': 'All', 'send': 'Send my request', 'thanks': 'Thank you, that\'s received.', 'preview_form': 'This is a preview: the form doesn\'t send anything yet.', 'by': 'Built with cinematic-site-engine', 'follow': 'Follow'},
- 'fr': {'home': 'Accueil', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Appeler', 'close': 'Fermer', 'menu': 'Menu', 'scroll': 'Défiler', 'filter': 'Filtrer', 'all': 'Tout', 'send': 'Envoyer ma demande', 'thanks': 'Merci, c\'est bien reçu.', 'preview_form': 'Ceci est un aperçu : le formulaire n\'envoie encore rien.', 'by': 'Built with cinematic-site-engine', 'follow': 'Suivre'},
- 'es': {'home': 'Inicio', 'nav': 'Navegación', 'contact': 'Contacto', 'call': 'Llamar', 'close': 'Cerrar', 'menu': 'Menú', 'scroll': 'Desplazar', 'filter': 'Filtrar', 'all': 'Todo', 'send': 'Enviar solicitud', 'thanks': 'Gracias, recibido.', 'preview_form': 'Esta es una vista previa: el formulario no envía nada aún.', 'by': 'Built with cinematic-site-engine', 'follow': 'Seguir'},
+ 'en': {'home': 'Home', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Call', 'close': 'Close', 'menu': 'Menu', 'scroll': 'Scroll', 'filter': 'Filter', 'all': 'All', 'send': 'Send my request', 'thanks': 'Thank you, that\'s received.', 'preview_form': 'This is a preview: the form doesn\'t send anything yet.', 'by': 'Built with cinematic-site-engine', 'follow': 'Follow', 'reviews': 'Reviews', 'show_review': 'Show review {n} of {total}'},
+ 'fr': {'home': 'Accueil', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Appeler', 'close': 'Fermer', 'menu': 'Menu', 'scroll': 'Défiler', 'filter': 'Filtrer', 'all': 'Tout', 'send': 'Envoyer ma demande', 'thanks': 'Merci, c\'est bien reçu.', 'preview_form': 'Ceci est un aperçu : le formulaire n\'envoie encore rien.', 'by': 'Built with cinematic-site-engine', 'follow': 'Suivre', 'reviews': 'Avis', 'show_review': 'Afficher l\'avis {n} sur {total}'},
+ 'es': {'home': 'Inicio', 'nav': 'Navegación', 'contact': 'Contacto', 'call': 'Llamar', 'close': 'Cerrar', 'menu': 'Menú', 'scroll': 'Desplazar', 'filter': 'Filtrar', 'all': 'Todo', 'send': 'Enviar solicitud', 'thanks': 'Gracias, recibido.', 'preview_form': 'Esta es una vista previa: el formulario no envía nada aún.', 'by': 'Built with cinematic-site-engine', 'follow': 'Seguir', 'reviews': 'Reseñas', 'show_review': 'Mostrar reseña {n} de {total}'},
 }
 
 
@@ -265,8 +266,12 @@ def values(items):
 def voices(items, eyebrow, light=False):
     """items: (quote, who, src). Slider if >1."""
     slides = ''.join(f'<div class="v-slide{" on" if i == 0 else ""}"><blockquote>“{q}”</blockquote><cite><b>{w}</b> — {s}</cite></div>' for i, (q, w, s) in enumerate(items))
-    dots = ''.join(f'<button class="{"on" if i == 0 else ""}" aria-label="{i+1}"></button>' for i in range(len(items))) if len(items) > 1 else ''
-    return f'<div class="wrap voice rv{" vlight" if light else ""}"><span class="eyebrow">{eyebrow}</span><div class="v-track">{slides}</div><div class="v-dots">{dots}</div></div>'
+    n = len(items)
+    # dots get a spoken label in the site's language ("Show review 2 of 3") instead of a bare number,
+    # and type="button" so a slider placed inside a <form> never submits it
+    dots = ''.join(f'<button type="button" class="{"on" if i == 0 else ""}" aria-label="{escape(t("show_review").format(n=i+1, total=n))}" aria-current="{"true" if i == 0 else "false"}"></button>' for i in range(n)) if n > 1 else ''
+    group = f' role="group" aria-label="{escape(t("reviews"))}"' if dots else ''
+    return f'<div class="wrap voice rv{" vlight" if light else ""}"><span class="eyebrow">{eyebrow}</span><div class="v-track">{slides}</div><div class="v-dots"{group}>{dots}</div></div>'
 
 
 def svc_blocks(items, quote_label):

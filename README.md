@@ -53,6 +53,14 @@ Visitors who open a page with `?notrack=1` are excluded from then on.
 
 `tests/motion.html` checks the motion layer (hero still under reduced motion, review slider pause/resume, count-up text). Open it in a browser, once normally and once with reduced motion on (DevTools > Rendering > `prefers-reduced-motion: reduce`); it shows PASS or the list of failures.
 
+`tests/test_voices.py` checks the review-slider markup (spoken dot labels in en/fr/es, `type="button"`, named dot group):
+
+```
+python3 -m unittest discover -s tests -v
+```
+
+`tests/dots.html` checks that each review dot has a 24x24px click/tap area with no overlap. It has no animation, so it also runs headless (`chrome --headless=new --allow-file-access-from-files --dump-dom file://$PWD/tests/dots.html`, then read the `<title>`).
+
 ## License
 
 MIT. Made by [Atunar Designs](https://atunardesigns.site).

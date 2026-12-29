@@ -10,8 +10,11 @@
 .v-slide{position:absolute;inset:0;opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s;pointer-events:none}
 .v-slide.on{position:relative;opacity:1;transform:none;pointer-events:auto}
 .voice blockquote{font-size:clamp(28px,3.6vw,54px);line-height:1.12}
-.v-dots{display:flex;gap:10px;justify-content:center;margin-top:28px}
-.v-dots button{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:.3s}
+.v-dots{display:flex;gap:14px;justify-content:center;margin-top:28px}
+.v-dots button{position:relative;width:10px;height:10px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:.3s}
+/* 24x24px tap/click area around each 10px dot (WCAG 2.5.8 Target Size); the 14px gap keeps neighbours from overlapping */
+.v-dots button::after{content:'';position:absolute;inset:-7px}
+.v-dots button:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 .v-dots button.on{background:var(--acc);width:30px;border-radius:10px}
 .vlight blockquote{color:var(--ink)}
 .vlight .v-dots button{background:rgba(0,0,0,.2)}

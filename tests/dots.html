@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running: review dot target size</title>
+<link rel="stylesheet" href="../engine/base.css">
+<link rel="stylesheet" href="../engine/extra.css">
+<!--
+  Checks that every review-slider dot has a clickable area of at least
+  24 x 24 CSS px (WCAG 2.5.8 Target Size) and that neighbouring areas do not
+  overlap, so a tap never lands on the wrong review. The dots stay 10px
+  visually. No animation is involved, so this also runs headless:
+    chrome --headless=new --allow-file-access-from-files --dump-dom file://.../tests/dots.html
+  document.title becomes "PASS" or "FAIL: ...".
+-->
+<style>#result{margin:24px;padding:14px 18px;border-radius:8px;font:600 15px/1.4 system-ui,sans-serif;background:#eee;color:#111}</style>
+</head>
+<body>
+<div id="result">Running…</div>
+<!-- same markup engine.voices() renders for three reviews -->
+<div class="wrap voice" id="voice">
+  <div class="v-track"><div class="v-slide on"><blockquote>“First review.”</blockquote></div></div>
+  <div class="v-dots" role="group" aria-label="Reviews"><button type="button" class="on" aria-label="Show review 1 of 3" aria-current="true"></button><button type="button" class="" aria-label="Show review 2 of 3" aria-current="false"></button><button type="button" class="" aria-label="Show review 3 of 3" aria-current="false"></button></div>
+</div>
+<script>
+window.addEventListener('load', function () {
+  var fails = [], bs = document.querySelectorAll('.v-dots button');
+  bs.forEach(function (b, k) {
+    var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // the 24x24 box centred on the dot (or the dot itself if it is wider, like the active pill);
+    // sample 1px inside its edges because elementFromPoint rounds to whole pixels
+    var hw = Math.max(r.width, 24) / 2 - 1, hh = Math.max(r.height, 24) / 2 - 1;
+    [[-hw, 0], [hw, 0], [0, -hh], [0, hh], [-hw, -hh], [hw, hh]].forEach(function (o) {
+      var hit = document.elementFromPoint(cx + o[0], cy + o[1]);
+      if (hit !== b) fails.push('dot ' + (k + 1) + ': point (' + o[0].toFixed(1) + ',' + o[1].toFixed(1) + ') hits ' + (hit === null ? 'nothing' : (hit === bs[k - 1] || hit === bs[k + 1] ? 'a neighbouring dot' : hit.tagName.toLowerCase())));
+    });
+    if (r.width > 12 && !b.classList.contains('on')) fails.push('dot ' + (k + 1) + ' visual size changed: ' + r.width + 'px');
+  });
+  var res = document.getElementById('result');
+  res.textContent = fails.length ? 'FAIL\n' + fails.join('\n') : 'PASS: ' + bs.length + ' dots, each with a 24x24px target and no overlap';
+  document.title = fails.length ? 'FAIL: ' + fails.length + ' problem(s)' : 'PASS';
+});
+</script>
+</body>
+</html>
