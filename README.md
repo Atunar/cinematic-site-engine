@@ -61,6 +61,8 @@ python3 -m unittest discover -s tests -v
 
 `tests/dots.html` checks that each review dot has a 24x24px click/tap area with no overlap. It has no animation, so it also runs headless (`chrome --headless=new --allow-file-access-from-files --dump-dom file://$PWD/tests/dots.html`, then read the `<title>`).
 
+`tests/overlays.html` checks keyboard use of the mobile menu, the quote dialog and the gallery lightbox: the closed menu's links are out of the Tab order, opening moves focus in, Tab/Shift+Tab wrap inside, Escape closes, and focus returns to the control that opened it. It runs headless too, at the default 800px width where the burger shows. `tests/test_overlays.py` (part of the unittest run above) checks the matching markup: `aria-controls` on the burger, the lightbox as a named dialog, close buttons with `type="button"`.
+
 ## License
 
 MIT. Made by [Atunar Designs](https://atunardesigns.site).

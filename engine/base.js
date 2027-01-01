@@ -11,13 +11,54 @@
   }
   addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
-  // burger
-  var burger = document.querySelector('.burger');
-  if (burger) burger.addEventListener('click', function(){
-    var o = document.body.classList.toggle('menu-open');
-    burger.setAttribute('aria-expanded', o);
+  // overlays (mobile menu, quote dialog, lightbox): focus moves in when one opens, Tab and
+  // Shift+Tab stay inside it, Escape closes it, and focus goes back to whatever opened it
+  var FOC = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  var layer = null; // {parts: [elements whose focusables form the loop], hide: fn, back: element}
+  function focusables(parts){
+    var out = [];
+    parts.forEach(function(p){
+      if (p.matches(FOC)) out.push(p);
+      Array.prototype.push.apply(out, p.querySelectorAll(FOC));
+    });
+    return out.filter(function(el){ return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; });
+  }
+  function openLayer(parts, hide, first){
+    if (layer) closeLayer(false);
+    layer = {parts: parts, hide: hide, back: document.activeElement};
+    var f = first || focusables(parts)[0];
+    if (f) f.focus();
+  }
+  function closeLayer(restore){
+    if (!layer) return;
+    var l = layer; layer = null; l.hide();
+    if (restore !== false && l.back && l.back.focus && document.body.contains(l.back)) l.back.focus();
+  }
+  addEventListener('keydown', function(e){
+    if (!layer) return;
+    if (e.key === 'Escape'){ e.preventDefault(); closeLayer(); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables(layer.parts), a = document.activeElement, k = f.indexOf(a);
+    if (!f.length){ e.preventDefault(); return; }
+    if (e.shiftKey && k <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (k === -1 || k === f.length - 1)){ e.preventDefault(); f[0].focus(); }
   });
-  document.querySelectorAll('.drawer a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('menu-open')})});
+
+  // burger
+  var burger = document.querySelector('.burger'), drawer = document.querySelector('.drawer');
+  function hideMenu(){ document.body.classList.remove('menu-open'); if (burger) burger.setAttribute('aria-expanded', 'false'); }
+  if (burger) burger.addEventListener('click', function(){
+    if (document.body.classList.contains('menu-open')){ closeLayer(); hideMenu(); return; }
+    document.body.classList.add('menu-open');
+    burger.setAttribute('aria-expanded', 'true');
+    if (drawer) openLayer([burger, drawer], hideMenu, drawer.querySelector(FOC));
+  });
+  document.querySelectorAll('.drawer a').forEach(function(a){a.addEventListener('click',function(){
+    // a page link navigates away, so focus stays put; the drawer's quote link hands focus back to
+    // the burger first, so closing the quote dialog later doesn't drop focus on a hidden link
+    if (layer && layer.hide === hideMenu) closeLayer(a.hasAttribute('data-quote'));
+    hideMenu();
+  })});
 
   // word-by-word split
   document.querySelectorAll('.words').forEach(function(el){
@@ -104,11 +145,19 @@
   // lightbox
   var lb = document.querySelector('.lightbox');
   if (lb){
-    var img = lb.querySelector('img');
+    var img = lb.querySelector('img'), lbx = lb.querySelector('button'), lbName = lb.getAttribute('aria-label') || '';
+    function hideLb(){ lb.classList.remove('open'); }
     document.querySelectorAll('[data-lb]').forEach(function(a){
-      a.addEventListener('click', function(e){ e.preventDefault(); img.src = a.getAttribute('href'); img.alt = a.dataset.alt || ''; lb.classList.add('open'); });
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        var th = a.querySelector('img'), alt = a.dataset.alt || (th ? th.alt : '');
+        img.src = a.getAttribute('href'); img.alt = alt;
+        lb.setAttribute('aria-label', alt || lbName);
+        lb.classList.add('open');
+        openLayer([lb], hideLb, lbx);
+      });
     });
-    lb.addEventListener('click', function(e){ if (e.target !== img) lb.classList.remove('open'); });
+    lb.addEventListener('click', function(e){ if (e.target !== img) closeLayer(); });
   }
 
   // gallery filters
@@ -123,11 +172,17 @@
   // quote modal
   var modal = document.getElementById('quote-modal');
   document.querySelectorAll('[data-quote]').forEach(function(b){
-    b.addEventListener('click', function(e){ e.preventDefault(); document.body.classList.remove('menu-open'); if (modal) modal.classList.add('open'); });
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      // from the mobile menu: close it first so focus returns to the burger, not a hidden link
+      if (document.body.classList.contains('menu-open')){ if (layer && layer.hide === hideMenu) closeLayer(); hideMenu(); }
+      if (!modal) return;
+      modal.classList.add('open');
+      openLayer([modal], function(){ modal.classList.remove('open'); });
+    });
   });
   if (modal){
-    modal.addEventListener('click', function(e){ if (e.target === modal || e.target.classList.contains('x')) modal.classList.remove('open'); });
-    addEventListener('keydown', function(e){ if (e.key === 'Escape') modal.classList.remove('open'); });
+    modal.addEventListener('click', function(e){ if (e.target === modal || e.target.classList.contains('x')) closeLayer(); });
   }
 
   // forms: no submission, just a thank-you message

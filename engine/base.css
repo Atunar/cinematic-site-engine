@@ -43,8 +43,8 @@ header.site.scrolled{background:rgba(15,17,19,.88);backdrop-filter:blur(14px);pa
 body.menu-open .burger span:nth-child(1){top:22px;transform:rotate(45deg)}
 body.menu-open .burger span:nth-child(2){opacity:0}
 body.menu-open .burger span:nth-child(3){top:22px;transform:rotate(-45deg)}
-.drawer{position:fixed;inset:0;background:var(--ink);z-index:90;display:flex;flex-direction:column;justify-content:center;padding:100px 32px 40px;transform:translateY(-100%);transition:transform .6s cubic-bezier(.7,0,.2,1)}
-body.menu-open .drawer{transform:none}
+.drawer{position:fixed;inset:0;background:var(--ink);z-index:90;display:flex;flex-direction:column;justify-content:center;padding:100px 32px 40px;transform:translateY(-100%);visibility:hidden;transition:transform .6s cubic-bezier(.7,0,.2,1),visibility 0s linear .6s}
+body.menu-open .drawer{transform:none;visibility:visible;transition-delay:0s}
 .drawer a{font-family:Manrope;font-weight:800;font-size:40px;color:#fff;letter-spacing:-.02em;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .drawer .d-info{margin-top:30px;color:var(--muted);font-size:15px}
 .drawer .d-info a{font-size:18px;font-family:Inter;font-weight:600;border:0;color:var(--acc)}

@@ -12,9 +12,9 @@ PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>'
 
 T = {
- 'en': {'home': 'Home', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Call', 'close': 'Close', 'menu': 'Menu', 'scroll': 'Scroll', 'filter': 'Filter', 'all': 'All', 'send': 'Send my request', 'thanks': 'Thank you, that\'s received.', 'preview_form': 'This is a preview: the form doesn\'t send anything yet.', 'by': 'Built with cinematic-site-engine', 'follow': 'Follow', 'reviews': 'Reviews', 'show_review': 'Show review {n} of {total}'},
- 'fr': {'home': 'Accueil', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Appeler', 'close': 'Fermer', 'menu': 'Menu', 'scroll': 'Défiler', 'filter': 'Filtrer', 'all': 'Tout', 'send': 'Envoyer ma demande', 'thanks': 'Merci, c\'est bien reçu.', 'preview_form': 'Ceci est un aperçu : le formulaire n\'envoie encore rien.', 'by': 'Built with cinematic-site-engine', 'follow': 'Suivre', 'reviews': 'Avis', 'show_review': 'Afficher l\'avis {n} sur {total}'},
- 'es': {'home': 'Inicio', 'nav': 'Navegación', 'contact': 'Contacto', 'call': 'Llamar', 'close': 'Cerrar', 'menu': 'Menú', 'scroll': 'Desplazar', 'filter': 'Filtrar', 'all': 'Todo', 'send': 'Enviar solicitud', 'thanks': 'Gracias, recibido.', 'preview_form': 'Esta es una vista previa: el formulario no envía nada aún.', 'by': 'Built with cinematic-site-engine', 'follow': 'Seguir', 'reviews': 'Reseñas', 'show_review': 'Mostrar reseña {n} de {total}'},
+ 'en': {'home': 'Home', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Call', 'close': 'Close', 'menu': 'Menu', 'scroll': 'Scroll', 'filter': 'Filter', 'all': 'All', 'send': 'Send my request', 'thanks': 'Thank you, that\'s received.', 'preview_form': 'This is a preview: the form doesn\'t send anything yet.', 'by': 'Built with cinematic-site-engine', 'follow': 'Follow', 'reviews': 'Reviews', 'show_review': 'Show review {n} of {total}', 'photo': 'Photo'},
+ 'fr': {'home': 'Accueil', 'nav': 'Navigation', 'contact': 'Contact', 'call': 'Appeler', 'close': 'Fermer', 'menu': 'Menu', 'scroll': 'Défiler', 'filter': 'Filtrer', 'all': 'Tout', 'send': 'Envoyer ma demande', 'thanks': 'Merci, c\'est bien reçu.', 'preview_form': 'Ceci est un aperçu : le formulaire n\'envoie encore rien.', 'by': 'Built with cinematic-site-engine', 'follow': 'Suivre', 'reviews': 'Avis', 'show_review': 'Afficher l\'avis {n} sur {total}', 'photo': 'Photo'},
+ 'es': {'home': 'Inicio', 'nav': 'Navegación', 'contact': 'Contacto', 'call': 'Llamar', 'close': 'Cerrar', 'menu': 'Menú', 'scroll': 'Desplazar', 'filter': 'Filtrar', 'all': 'Todo', 'send': 'Enviar solicitud', 'thanks': 'Gracias, recibido.', 'preview_form': 'Esta es una vista previa: el formulario no envía nada aún.', 'by': 'Built with cinematic-site-engine', 'follow': 'Seguir', 'reviews': 'Reseñas', 'show_review': 'Mostrar reseña {n} de {total}', 'photo': 'Foto'},
 }
 
 
@@ -101,9 +101,9 @@ def page(fn, title, desc, body):
 <ul class="menu">{links}</ul>
 <div class="nav-cta">{tel}{socials()}
 <a href="#" class="btn btn-acc btn-sm magnetic" data-quote>{S['cta_label']}</a>
-<button class="burger" aria-label="{t('menu')}" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<button type="button" class="burger" aria-label="{t('menu')}" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></div>
 </div></header>
-<nav class="drawer">{dlinks}<a href="#" data-quote style="color:var(--acc)">{S['cta_label']}</a><div class="d-info">{dinfo}</div></nav>
+<nav class="drawer" id="drawer" aria-label="{t('menu')}">{dlinks}<a href="#" data-quote style="color:var(--acc)">{S['cta_label']}</a><div class="d-info">{dinfo}</div></nav>
 <main>{body}</main>
 <footer class="site"><div class="wrap">
 <div class="f-grid">
@@ -116,9 +116,9 @@ def page(fn, title, desc, body):
 <div class="f-big">{S['footer_big']}</div>
 <div class="f-bot"><span>© <span class="yr"></span> {S['name']}</span><span>{S.get('credit', t('by'))}</span></div>
 </div></footer>
-<div class="modal" id="quote-modal" role="dialog" aria-modal="true" aria-label="{S['cta_label']}"><div class="box"><button class="x" aria-label="{t('close')}">×</button>
+<div class="modal" id="quote-modal" role="dialog" aria-modal="true" aria-label="{S['cta_label']}"><div class="box"><button type="button" class="x" aria-label="{t('close')}">×</button>
 <h3>{S['modal_h']}</h3><p class="sub">{S['modal_sub']}</p>{form('m')}</div></div>
-<div class="lightbox"><button aria-label="{t('close')}">×</button><img alt=""></div>
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="{t('photo')}"><button type="button" aria-label="{t('close')}">×</button><img alt=""></div>
 <script src="main.js?v={S.get('v', 1)}"></script></body></html>'''
     open(os.path.join(OUT, fn), 'w').write(html)
     dup_check(fn, body)

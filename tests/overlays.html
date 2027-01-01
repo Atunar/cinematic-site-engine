@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running: overlay keyboard checks</title>
+<link rel="stylesheet" href="../engine/base.css">
+<!--
+  Keyboard and focus checks for the three overlays base.js drives: the mobile menu
+  (burger + drawer), the quote dialog and the gallery lightbox.
+    - the closed drawer's links are not in the Tab order
+    - opening an overlay moves focus into it; Tab / Shift+Tab wrap inside it
+    - Escape closes it and focus returns to the control that opened it
+    - the burger's aria-expanded is reset however the menu closes
+    - the lightbox is a named dialog and the big photo keeps the thumbnail's alt text
+  Only DOM, focus and synthetic key events are used (no animation), so it runs headless
+  at a narrow width where the burger shows:
+    python3 run_html_test.py tests/overlays.html      (or chrome --headless=new --dump-dom ...)
+  document.title becomes "PASS" or "FAIL: n problem(s)"; the list is printed on the page.
+-->
+<style>#result{position:relative;z-index:1000;margin:90px 24px 24px;padding:14px 18px;border-radius:8px;font:600 15px/1.4 system-ui,sans-serif;background:#eee;color:#111;white-space:pre-wrap}</style>
+</head>
+<body>
+<!-- same markup engine.page() renders (header, drawer, dialog, lightbox), trimmed -->
+<div id="progress"></div>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="index.html"><span class="mono">EP</span></a>
+<ul class="menu"><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li></ul>
+<div class="nav-cta"><a href="#" class="btn btn-acc btn-sm" data-quote id="cta">Book a Plumber</a>
+<button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></div>
+</div></header>
+<nav class="drawer" id="drawer" aria-label="Menu"><a href="index.html" id="d1">Home</a><a href="services.html">Services</a><a href="#" data-quote id="dq" style="color:var(--acc)">Book a Plumber</a><div class="d-info">Call us<br><a href="tel:+12125550199" id="dlast">(212) 555-0199</a></div></nav>
+<main>
+<div id="result">Running…</div>
+<div class="g-grid"><a href="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-lb data-cat="inside" id="thumb"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="New boiler in a utility room" width="40" height="40"></a></div>
+</main>
+<div class="modal" id="quote-modal" role="dialog" aria-modal="true" aria-label="Book a Plumber"><div class="box"><button type="button" class="x" aria-label="Close">×</button>
+<h3>Book a plumber</h3><div class="form-host"><form class="quote" novalidate><div><label for="mn">Name</label><input id="mn" type="text"></div>
+<div class="full"><button class="btn btn-dark" type="submit" id="msend">Send my request</button></div></form></div></div></div>
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" aria-label="Close">×</button><img alt=""></div>
+<script src="../engine/base.js"></script>
+<script>
+(function () {
+  var fails = [], $ = function (s) { return document.querySelector(s); };
+  function ok(c, msg) { if (!c) fails.push(msg); }
+  function key(k, shift) { var e = new KeyboardEvent('keydown', {key: k, shiftKey: !!shift, bubbles: true, cancelable: true}); (document.activeElement || document.body).dispatchEvent(e); }
+  function act() { var a = document.activeElement; return a === document.body ? 'body' : (a.id ? '#' + a.id : a.tagName.toLowerCase() + (a.className ? '.' + a.className.split(' ')[0] : '')); }
+  function later(fn) { setTimeout(fn, 800); } // longer than the drawer's .6s slide
+  var burger = $('.burger'), modal = $('#quote-modal'), lb = $('.lightbox');
+
+  // 1. closed drawer: its links must not take focus
+  $('#d1').focus();
+  ok(document.activeElement !== $('#d1'), 'closed drawer: its links are still in the Tab order');
+
+  // 2. open the menu from the keyboard
+  burger.focus(); burger.click();
+  ok(burger.getAttribute('aria-expanded') === 'true', 'menu open: aria-expanded is not "true"');
+  ok(document.activeElement === $('#d1'), 'menu open: focus did not move to the first drawer link (it is on ' + act() + ')');
+  $('#dlast').focus(); key('Tab');
+  ok(document.activeElement === burger, 'menu: Tab from the last drawer link did not wrap to the burger (' + act() + ')');
+  key('Tab', true);
+  ok(document.activeElement === $('#dlast'), 'menu: Shift+Tab from the burger did not wrap to the last drawer link (' + act() + ')');
+  key('Escape');
+  ok(!document.body.classList.contains('menu-open'), 'menu: Escape did not close it');
+  ok(burger.getAttribute('aria-expanded') === 'false', 'menu: aria-expanded not reset after Escape');
+  ok(document.activeElement === burger, 'menu: focus not back on the burger after Escape (' + act() + ')');
+
+  later(function () {
+    $('#d1').focus();
+    ok(document.activeElement !== $('#d1'), 'menu closed again: drawer links still focusable');
+
+    // 3. quote dialog from the header button
+    $('#cta').focus(); $('#cta').click();
+    ok(modal.classList.contains('open'), 'dialog: did not open');
+    ok(modal.contains(document.activeElement), 'dialog open: focus stayed outside the dialog (' + act() + ')');
+    $('#msend').focus(); key('Tab');
+    ok(document.activeElement === $('.modal .x'), 'dialog: Tab from the last control did not wrap to the first (' + act() + ')');
+    key('Tab', true);
+    ok(document.activeElement === $('#msend'), 'dialog: Shift+Tab from the first control did not wrap to the last (' + act() + ')');
+    key('Escape');
+    ok(!modal.classList.contains('open'), 'dialog: Escape did not close it');
+    ok(document.activeElement === $('#cta'), 'dialog: focus not back on the button that opened it (' + act() + ')');
+
+    // 4. quote dialog from inside the mobile menu
+    burger.focus(); burger.click(); $('#dq').focus(); $('#dq').click();
+    ok(modal.classList.contains('open'), 'menu > quote: dialog did not open');
+    ok(burger.getAttribute('aria-expanded') === 'false', 'menu > quote: burger still says aria-expanded="true" after the menu closed');
+    ok(modal.contains(document.activeElement), 'menu > quote: focus not in the dialog (' + act() + ')');
+    $('.modal .x').click();
+    ok(!modal.classList.contains('open'), 'menu > quote: close button did not close the dialog');
+    ok(document.activeElement === burger, 'menu > quote: after closing, focus is on ' + act() + ' instead of the burger');
+
+    // 5. a plain drawer link also resets aria-expanded
+    burger.click();
+    var d2 = $('#drawer a[href="services.html"]');
+    d2.addEventListener('click', function (e) { e.preventDefault(); }, {once: true});
+    d2.click();
+    ok(burger.getAttribute('aria-expanded') === 'false', 'menu > page link: aria-expanded left at "true"');
+
+    // 6. lightbox
+    $('#thumb').focus(); $('#thumb').click();
+    ok(lb.classList.contains('open'), 'lightbox: did not open');
+    ok(lb.getAttribute('role') === 'dialog', 'lightbox: not exposed as a dialog');
+    ok(lb.querySelector('img').alt === 'New boiler in a utility room', 'lightbox: big photo lost the thumbnail alt text ("' + lb.querySelector('img').alt + '")');
+    ok(document.activeElement === lb.querySelector('button'), 'lightbox open: focus not on its close button (' + act() + ')');
+    key('Tab');
+    ok(document.activeElement === lb.querySelector('button'), 'lightbox: Tab left the lightbox (' + act() + ')');
+    key('Escape');
+    ok(!lb.classList.contains('open'), 'lightbox: Escape did not close it');
+    ok(document.activeElement === $('#thumb'), 'lightbox: focus not back on the thumbnail (' + act() + ')');
+
+    var res = document.getElementById('result');
+    res.textContent = fails.length ? 'FAIL\n' + fails.join('\n') : 'PASS: menu, quote dialog and lightbox keyboard checks';
+    document.title = fails.length ? 'FAIL: ' + fails.length + ' problem(s)' : 'PASS';
+  });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here. Dates are YYYY-MM-DD.
 
+## 2027-01-01
+
+### Fixed
+- **Hidden menu links were in the Tab order.** The mobile drawer was only slid off-screen, so on every page (desktop too) keyboard users tabbed through its invisible links before reaching the content. The closed drawer is now `visibility:hidden` (after its slide-out finishes) (`base.css`).
+- **Mobile menu keyboard support.** Opening the menu moves focus to its first link, Tab/Shift+Tab stay between the burger and the menu, Escape closes it and returns focus to the burger. `aria-expanded` is now reset however the menu closes (before, picking a link or the quote button left it at `"true"`). The burger has `aria-controls` and the drawer an accessible name (`base.js`, `engine.py`).
+- **Quote dialog focus.** Focus now moves into the dialog when it opens, Tab can't wander to the page behind it, and on close (Escape, the close button or the backdrop) focus goes back to the button that opened it. Opened from the mobile menu, focus returns to the burger instead of a hidden link (`base.js`).
+- **Lightbox keyboard support.** Escape closes it, focus moves to its close button and returns to the thumbnail afterwards, and it is exposed as a named dialog ("Photo" / "Foto"). The enlarged photo now keeps the thumbnail's alt text; it used to be empty unless `data-alt` was set (`base.js`, `engine.py`).
+- Close buttons and the burger have `type="button"` (`engine.py`).
+
+### Added
+- `tests/overlays.html`: keyboard/focus checks for the menu, quote dialog and lightbox (18 failures on the previous release, PASS now; runs headless, also PASS with reduced motion).
+- `tests/test_overlays.py`: 3 unittest checks for the overlay markup in en/fr/es (all fail on the previous release).
+
 ## 2026-12-29
 
 ### Fixed
